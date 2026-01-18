@@ -8,37 +8,36 @@ import (
 
 const Address string = ":9999"
 
-type Message struct {
-	message string
-}
-
 func handleHello(rw http.ResponseWriter, r *http.Request) {
 	if r.Method == "GET" || r.Method == "POST" {
 		responseString := fmt.Sprintf("Hello via %s.\n", r.Method)
-		rw.Write([]byte(responseString))
+		_, err := rw.Write([]byte(responseString))
+		if err != nil {
+			log.Println(err)
+		}
 	} else {
-		rw.Write([]byte("Method not allowed.\n"))
+		_, err := rw.Write([]byte("Method not allowed.\n"))
+		if err != nil {
+			log.Println(err)
+		}
 	}
 }
 
 func handleGoodbye(rw http.ResponseWriter, r *http.Request) {
-	rw.Write([]byte("This is the goodbye page."))
-}
-
-func (m Message) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == "/hello" {
-		handleHello(rw, r)
-	} else if r.URL.Path == "/goodbye" {
-		handleGoodbye(rw, r)
-	} else {
-		rw.WriteHeader(http.StatusNotFound)
-		rw.Write([]byte("The page you are looking for doesn't exist."))
+	_, err := rw.Write([]byte("This is the goodbye page."))
+	if err != nil {
+		log.Println(err)
 	}
+
 }
 
 func main() {
-	handler := Message{message: "Hello World!!"}
-	err := http.ListenAndServe(Address, handler)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/hello", handleHello)
+	mux.HandleFunc("/goodbye", handleGoodbye)
+
+	err := http.ListenAndServe(Address, mux)
 	if err != nil {
 		log.Fatal(err)
 	}
